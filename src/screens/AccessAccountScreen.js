@@ -7,24 +7,55 @@ import {
   SafeAreaView,
   StatusBar,
   TextInput,
-  ScrollView
+  ScrollView,
+  Alert
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../contexts/AuthContext';
 import { theme } from '../assets/theme';
 
 export default function AccessAccountScreen({ navigation, route }) {
   const [email, setEmail] = useState('email@email.com');
   const [password, setPassword] = useState('123456');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth();
 
   const handleBack = () => {
     navigation.goBack();
   };
 
-  const handleLogin = () => {
-    // Implementar a lógica de login
-    // Por enquanto, vamos navegar para a tela principal
-    navigation.navigate('MainTabs');
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Erro', 'Por favor, preencha todos os campos');
+      return;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      // Simulação de login (sempre bem-sucedido)
+      const userData = {
+        id: 1,
+        name: 'Alice Campos',
+        email: email,
+        type: 'student', // ou 'teacher' baseado no route.params
+        avatar: 'AC'
+      };
+
+      const success = await login(userData);
+      
+      if (success) {
+        // A navegação será feita automaticamente pelo AuthContext
+        Alert.alert('Sucesso', 'Login realizado com sucesso!');
+      } else {
+        Alert.alert('Erro', 'Falha ao fazer login. Tente novamente.');
+      }
+    } catch (error) {
+      Alert.alert('Erro', 'Ocorreu um erro inesperado. Tente novamente.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {
@@ -119,11 +150,14 @@ export default function AccessAccountScreen({ navigation, route }) {
 
           {/* Botão Acessar Conta */}
           <TouchableOpacity 
-            style={styles.loginButton} 
+            style={[styles.loginButton, isLoading && styles.loginButtonDisabled]} 
             onPress={handleLogin}
             activeOpacity={0.8}
+            disabled={isLoading}
           >
-            <Text style={styles.loginButtonText}>Acessar conta</Text>
+            <Text style={styles.loginButtonText}>
+              {isLoading ? 'Entrando...' : 'Acessar conta'}
+            </Text>
           </TouchableOpacity>
 
           {/* Separador */}
@@ -277,6 +311,10 @@ const styles = StyleSheet.create({
     ...theme.fonts.button,
     color: theme.colors.white,
     fontSize: 16,
+  },
+  loginButtonDisabled: {
+    backgroundColor: theme.colors.lightGray,
+    opacity: 0.7,
   },
   separatorContainer: {
     flexDirection: 'row',

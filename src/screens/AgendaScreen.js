@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   View, 
   Text, 
@@ -9,10 +9,12 @@ import {
   StatusBar
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useAgenda } from '../contexts/AgendaContext';
 import { theme } from '../assets/theme';
 
-export default function AgendaScreen() {
+export default function AgendaScreen({ navigation }) {
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const { userActivities } = useAgenda();
 
   // Dados mockados da agenda
   const agendaData = [
@@ -92,6 +94,20 @@ export default function AgendaScreen() {
     }
   };
 
+  const handleVerDetalhes = (activity) => {
+    navigation.navigate('ActivityDetails', { 
+      activity: {
+        id: activity.id,
+        title: activity.title,
+        professor: activity.professor,
+        date: activity.date,
+        time: activity.time,
+        location: activity.location,
+        status: activity.status
+      }
+    });
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
@@ -102,6 +118,50 @@ export default function AgendaScreen() {
           <Text style={styles.title}>Agenda</Text>
           <Text style={styles.subtitle}>Suas atividades programadas</Text>
         </View>
+
+        {/* Minhas Atividades Adicionadas */}
+        {userActivities.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>📅 Minhas Atividades</Text>
+            <View style={styles.userActivitiesContainer}>
+              {userActivities.map((activity) => (
+                <View key={activity.id} style={styles.userActivityCard}>
+                  <View style={styles.activityHeader}>
+                    <Text style={styles.activityTitle}>{activity.title}</Text>
+                    <View style={[styles.statusBadge, { backgroundColor: getStatusColor(activity.status) }]}>
+                      <Text style={styles.statusText}>{activity.status}</Text>
+                    </View>
+                  </View>
+                  
+                  <View style={styles.activityInfo}>
+                    <View style={styles.infoRow}>
+                      <Ionicons name="fitness-outline" size={16} color={theme.colors.gray} />
+                      <Text style={styles.infoText}>{activity.category}</Text>
+                    </View>
+                    
+                    <View style={styles.infoRow}>
+                      <Ionicons name="person-outline" size={16} color={theme.colors.gray} />
+                      <Text style={styles.infoText}>{activity.professor.name}</Text>
+                    </View>
+                    
+                    <View style={styles.infoRow}>
+                      <Ionicons name="time-outline" size={16} color={theme.colors.gray} />
+                      <Text style={styles.infoText}>{activity.duration}</Text>
+                    </View>
+                  </View>
+                  
+                  <TouchableOpacity 
+                    style={styles.detailsButton}
+                    onPress={() => handleVerDetalhes(activity)}
+                  >
+                    <Text style={styles.detailsButtonText}>Ver Detalhes</Text>
+                    <Ionicons name="chevron-forward" size={16} color={theme.colors.primary} />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
 
         {/* Lista de Atividades */}
         <View style={styles.content}>
@@ -138,7 +198,10 @@ export default function AgendaScreen() {
                     </View>
                   </View>
                   
-                  <TouchableOpacity style={styles.detailsButton}>
+                  <TouchableOpacity 
+                    style={styles.detailsButton}
+                    onPress={() => handleVerDetalhes(activity)}
+                  >
                     <Text style={styles.detailsButtonText}>Ver Detalhes</Text>
                     <Ionicons name="chevron-forward" size={16} color={theme.colors.primary} />
                   </TouchableOpacity>
@@ -270,5 +333,26 @@ const styles = StyleSheet.create({
     ...theme.fonts.button,
     color: theme.colors.white,
     marginLeft: theme.spacing.sm,
+  },
+  section: {
+    paddingHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.lg,
+  },
+  sectionTitle: {
+    ...theme.fonts.boldLarge,
+    color: theme.colors.black,
+    marginBottom: theme.spacing.md,
+  },
+  userActivitiesContainer: {
+    marginBottom: theme.spacing.lg,
+  },
+  userActivityCard: {
+    backgroundColor: theme.colors.white,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    marginBottom: theme.spacing.md,
+    ...theme.shadows.sm,
+    borderLeftWidth: 4,
+    borderLeftColor: theme.colors.primary,
   },
 });

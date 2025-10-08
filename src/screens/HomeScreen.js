@@ -12,8 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../assets/theme';
 
-export default function HomeScreen() {
-  const [selectedFilter, setSelectedFilter] = useState('Principais esportes');
+export default function HomeScreen({ navigation }) {
   
   // Dados mockados
   const currentDate = new Date().toLocaleDateString('pt-BR', {
@@ -23,12 +22,6 @@ export default function HomeScreen() {
     day: 'numeric'
   });
 
-  const filterButtons = [
-    'Principais esportes',
-    'Tutoriais de Exercícios',
-    'Desafios da turma',
-    'Mural de recados'
-  ];
 
   const agendaData = [
     { day: 'Seg', date: '15', activity: 'Futebol' },
@@ -76,16 +69,27 @@ export default function HomeScreen() {
     { position: 3, name: 'Pedro Lima', points: 1100, medal: '🥉' }
   ];
 
-  const handleFilterPress = (filter) => {
-    setSelectedFilter(filter);
+
+  const handleVerMais = (aula) => {
+    navigation.navigate('ActivityDetails', { 
+      activity: {
+        id: aula.id,
+        title: aula.title,
+        professor: aula.professor,
+        date: aula.date,
+        status: aula.status
+      }
+    });
   };
 
-  const handleVerMais = (aulaId) => {
-    console.log('Ver mais aula:', aulaId);
-  };
-
-  const handleLeiaMais = (desafioId) => {
-    console.log('Leia mais desafio:', desafioId);
+  const handleLeiaMais = (desafio) => {
+    navigation.navigate('ChallengeDetails', { 
+      challenge: {
+        id: desafio.id,
+        title: desafio.title,
+        description: desafio.description
+      }
+    });
   };
 
   return (
@@ -99,28 +103,6 @@ export default function HomeScreen() {
           <Text style={styles.date}>{currentDate}</Text>
         </View>
 
-        {/* Botões de Filtro */}
-        <View style={styles.filterContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {filterButtons.map((filter, index) => (
-              <TouchableOpacity
-                key={index}
-                style={[
-                  styles.filterButton,
-                  selectedFilter === filter && styles.filterButtonActive
-                ]}
-                onPress={() => handleFilterPress(filter)}
-              >
-                <Text style={[
-                  styles.filterButtonText,
-                  selectedFilter === filter && styles.filterButtonTextActive
-                ]}>
-                  {filter}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
 
         {/* Agenda de Práticas */}
         <View style={styles.section}>
@@ -145,7 +127,7 @@ export default function HomeScreen() {
                 <Text style={styles.aulaTitle}>{aula.title}</Text>
                 <TouchableOpacity 
                   style={styles.verMaisButton}
-                  onPress={() => handleVerMais(aula.id)}
+                  onPress={() => handleVerMais(aula)}
                 >
                   <Text style={styles.verMaisText}>Ver Mais</Text>
                 </TouchableOpacity>
@@ -166,12 +148,12 @@ export default function HomeScreen() {
             <View key={desafio.id} style={styles.desafioCard}>
               <Text style={styles.desafioTitle}>{desafio.title}</Text>
               <Text style={styles.desafioDescription}>{desafio.description}</Text>
-              <TouchableOpacity 
-                style={styles.leiaMaisButton}
-                onPress={() => handleLeiaMais(desafio.id)}
-              >
-                <Text style={styles.leiaMaisText}>Leia mais aqui</Text>
-              </TouchableOpacity>
+                <TouchableOpacity 
+                  style={styles.leiaMaisButton}
+                  onPress={() => handleLeiaMais(desafio)}
+                >
+                  <Text style={styles.leiaMaisText}>Leia mais aqui</Text>
+                </TouchableOpacity>
             </View>
           ))}
         </View>
@@ -223,31 +205,6 @@ const styles = StyleSheet.create({
   date: {
     ...theme.fonts.body,
     color: theme.colors.gray,
-  },
-  filterContainer: {
-    paddingHorizontal: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
-  },
-  filterButton: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.white,
-    marginRight: theme.spacing.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.lightGray,
-  },
-  filterButtonActive: {
-    backgroundColor: theme.colors.primary,
-    borderColor: theme.colors.primary,
-  },
-  filterButtonText: {
-    ...theme.fonts.body,
-    color: theme.colors.gray,
-    fontSize: 14,
-  },
-  filterButtonTextActive: {
-    color: theme.colors.white,
   },
   section: {
     paddingHorizontal: theme.spacing.lg,
